@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flujo peatonal por hora - Sábado 19/12/2026</title>
+<meta name="claude:search" content="Mapa de calor sobre las manzanas del centro con control de hora, más tablero de líneas con el flujo total (entradas más salidas) peatonal hora por hora de cinco sectores del centro durante un sábado de diciembre. Permite comparar en personas o en índice, activar sectores y pasar el cursor para ver el valor de cada hora. Incluye gráficos chicos por sector, tabla de datos y resumen. Estilo limpio, claro u oscuro según el dispositivo.">
+<style>
+:root{color-scheme:light;--brand:#0066cc;--brand-d:#03244d;--bg:#f1f6fc;--surface:#fff;--ink:#14263f;--ink2:#566a82;--grid:#e0e8f1;--line:#cddaea;
+--s1:#0066cc;--s2:#f08a24;--s3:#12a38a;--s4:#d9a400;--s5:#d6568f;--mapbg:#f8fbfe;--block:#e8edf2;--park:#d4e8dc}
+*{box-sizing:border-box}
+body{margin:0;border-top:5px solid var(--brand);background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:22px;margin:0 0 4px;letter-spacing:-.01em;color:var(--brand)}
+.q{color:var(--ink2);margin:0 0 16px;max-width:760px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:16px}
+.card h2{font-size:15px;margin:0 0 2px;color:var(--brand-d)}
+.sub{color:var(--ink2);font-size:13px;margin:0 0 10px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:transparent;color:var(--ink);border:0;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--brand);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}
+.chip i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.chip[aria-pressed=false]{opacity:.45}
+.chip[aria-pressed=false] i{background:transparent!important;box-shadow:inset 0 0 0 2px var(--c)}
+.plot{position:relative;width:100%}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{fill:var(--ink2);font-size:11px}
+.tip{position:absolute;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.15);display:none;min-width:150px;z-index:5}
+.tip b{display:block;margin-bottom:3px}
+.tip div{display:flex;justify-content:space-between;gap:12px}
+.tip i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.mini{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.mini h3{font-size:13px;margin:0;display:flex;gap:6px;align-items:baseline}
+.mini h3 i{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
+.mini p{margin:2px 0 4px;font-size:12px;color:var(--ink2)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--grid);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:190px}
+th{color:var(--ink2);font-weight:600}
+.scroll{overflow-x:auto}
+.note{color:var(--ink2);font-size:12.5px;margin:6px 0 0}
+.facts{margin:0;padding-left:18px}
+.facts li{margin:3px 0}
+.link{background:none;border:0;color:var(--brand);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer;padding:0}
+.key{display:inline-flex;gap:14px;font-size:12px;color:var(--ink2);margin-left:8px}
+#mapwrap{overflow-x:auto}
+#hs{width:min(420px,100%);accent-color:var(--brand)}
+#mapc{display:block;border-radius:8px;border:1px solid var(--line);touch-action:pan-y}
+.hbig{font-size:20px;font-weight:650;letter-spacing:-.01em}
+.legend{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink2);margin-top:8px}
+.legend canvas{width:200px;height:10px;border:1px solid var(--line);border-radius:3px}
+.btn{background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+
+</style>
+
+<div class="wrap">
+  <h1 id="titulo">Flujo peatonal por hora · sábado 19/12/2026</h1>
+  <p class="q">Pregunta que responde: ¿en qué horas se concentra el movimiento de cada sector y cómo se comparan entre sí a lo largo del día?</p>
+
+  <section class="card" id="resumen">
+    <h2>Lectura rápida</h2>
+    <ul class="facts" id="facts"></ul>
+  </section>
+
+  <section class="card" id="mapa">
+    <h2>Mapa de calor por hora</h2>
+    <p class="sub">Pregunta que responde: ¿dónde y a qué hora se enciende el centro? El color es el flujo total (entradas más salidas) de la hora elegida.</p>
+    <div class="controls">
+      <button class="btn" id="hplay" type="button">Reproducir</button>
+      <label class="sub" style="margin:0;display:flex;align-items:center;gap:8px">Hora <input type="range" id="hs" min="0" max="23" step="1" value="11" aria-label="Hora del día"></label>
+      <div><div class="hbig" id="hlabel"></div><div class="sub" id="htotal" style="margin:0"></div></div>
+      <div class="seg" id="mscale" role="group" aria-label="Escala de color">
+        <button data-s="com" aria-pressed="true">Escala común</button>
+        <button data-s="own" aria-pressed="false">Pico de cada sector</button>
+      </div>
+    </div>
+    <div class="plot" id="mapwrap"><canvas id="mapc" role="img" aria-label="Mapa del centro de Rosario con el flujo total de cada sector en la hora elegida"></canvas><div class="tip" id="maptip"></div></div>
+    <div class="legend"><span>0</span><canvas id="lgbar" width="200" height="10"></canvas><span id="lgmax"></span><span>cruces por hora</span></div>
+  </section>
+
+  <section class="card" id="principal">
+    <h2 id="mtitle"></h2>
+    <p class="sub" id="msub"></p>
+    <div class="controls">
+      <div class="seg" id="scale" role="group" aria-label="Escala">
+        <button data-s="abs" aria-pressed="true">Personas</button>
+        <button data-s="idx" aria-pressed="false">Índice (pico propio = 100)</button>
+      </div>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="plot" id="main"><div class="tip" id="tip"></div></div>
+    <p class="note" id="mnote"></p>
+  </section>
+
+  <section class="card" id="minis">
+    <h2>Cada sector con su propia escala</h2>
+    <p class="sub">Flujo total (entradas más salidas). Las escalas verticales son distintas, para ver la forma del día aun en los sectores de menor flujo.</p>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="card" id="tabla">
+    <h2>Resumen del día por sector</h2>
+    <div class="scroll"><table id="sumtab"></table></div>
+    <p class="note"><button class="link" id="togdata" aria-expanded="false">Ver datos hora por hora del flujo total</button></p>
+    <div class="scroll" id="datawrap" hidden><table id="datatab"></table></div>
+  </section>
+
+</div>
+
+<script>
+const DATA=__DATA__;
+const KEYS=['A','B','C','D','E'];
+const SHORT={A:'Peatonal Córdoba y Larpida',B:'Plaza Pringles',C:'Rioja y Entre Ríos',D:'San Luis',E:'Peatonal San Martín'};
+const COL={A:'var(--s1)',B:'var(--s2)',C:'var(--s3)',D:'var(--s4)',E:'var(--s5)'};
+const MET={ent:'Entradas',sal:'Salidas',net:'Neto (entradas − salidas)',tot:'Flujo total (entradas + salidas)'};
+const st={m:'ent',s:'abs',on:{A:1,B:1,C:1,D:1,E:1}};
+const fmt=n=>Math.round(n).toLocaleString('es-AR');
+const hh=h=>String(h).padStart(2,'0');
+const val=(k,h,m)=>{const d=DATA[k];return m==='ent'?d.ent[h]:m==='sal'?d.sal[h]:m==='net'?d.ent[h]-d.sal[h]:d.ent[h]+d.sal[h]};
+const series=(k,m)=>Array.from({length:24},(_,h)=>val(k,h,m));
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const argmax=a=>a.indexOf(Math.max(...a));
+const NS='http://www.w3.org/2000/svg';
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function nice(lo,hi,n){if(hi===lo)hi=lo+1;const r=(hi-lo)/n,p=Math.pow(10,Math.floor(Math.log10(r))),f=r/p,s=(f<=1?1:f<=2?2:f<=5?5:10)*p;
+  const a=Math.floor(lo/s)*s,b=Math.ceil(hi/s)*s,t=[];for(let v=a;v<=b+s/2;v+=s)t.push(v);return t}
+
+/* ---------- resumen ---------- */
+function facts(){
+  const tot=Array.from({length:24},(_,h)=>sum(KEYS.map(k=>DATA[k].ent[h])));
+  const T=sum(tot),pk=argmax(tot),core=sum(tot.slice(10,20));
+  const totA=sum(DATA.A.ent);
+  const ul=document.getElementById('facts');
+  const li=t=>{const e=document.createElement('li');e.textContent=t;ul.appendChild(e)};
+  li(`Entre los cinco sectores se contaron ${fmt(T)} entradas en el día.`);
+  li(`La hora más cargada, sumando los cinco sectores, fue ${hh(pk)}:00 a ${hh(pk+1)}:00, con ${fmt(tot[pk])} entradas.`);
+  li(`El ${Math.round(core/T*100)}% de las entradas ocurre entre las 10:00 y las 20:00.`);
+  li(`El sector A (Peatonal Córdoba) concentra el ${Math.round(totA/T*100)}% de las entradas del conjunto.`);
+}
+
+/* ---------- gráfico principal ---------- */
+const main=document.getElementById('main'),tip=document.getElementById('tip');
+function drawMain(){
+  [...main.querySelectorAll('svg')].forEach(s=>s.remove());
+  const keys=KEYS.filter(k=>st.on[k]);
+  const W=Math.max(300,main.clientWidth),H=Math.round(Math.min(380,Math.max(240,W*.42)));
+  const m={l:50,r:12,t:14,b:26},iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':`Evolución horaria de ${MET[st.m].toLowerCase()} por sector`});
+  main.insertBefore(svg,tip);
+  const idx=st.s==='idx';
+  const data={};keys.forEach(k=>{let s=series(k,st.m);if(idx){const mx=Math.max(...s.map(Math.abs))||1;s=s.map(v=>v/mx*100)}data[k]=s});
+  let lo=0,hi=0;keys.forEach(k=>{lo=Math.min(lo,...data[k]);hi=Math.max(hi,...data[k])});
+  if(!keys.length){hi=1}
+  const ticks=nice(lo,hi,5),y0=ticks[0],y1=ticks[ticks.length-1];
+  const X=h=>m.l+h/23*iw,Y=v=>m.t+(1-(v-y0)/(y1-y0))*ih;
+  ticks.forEach(t=>{el('line',{x1:m.l,x2:W-m.r,y1:Y(t),y2:Y(t),stroke:t===0?'var(--ink2)':'var(--grid)','stroke-width':t===0?1:1})(svg);});
+}
+</script>
+</body>
+</html>
